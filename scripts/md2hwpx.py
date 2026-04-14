@@ -40,15 +40,24 @@ NS = (
     'xmlns:config="urn:oasis:names:tc:opendocument:xmlns:config:1.0"'
 )
 
-# 스타일 프리셋 (Career.hwpx base)
+# 스타일 프리셋 (Career.hwpx 본문 + 테이블양식 기준 표)
+#
+# 본문은 Career.hwpx ID를 사용하고,
+# 테이블은 테이블양식.hwpx 기준 치수(너비 48254, 행 높이 1902, 2열 11392+36862)를
+# 기본값으로 적용한다. 이것이 앞으로의 기본 포맷이다.
 STYLE_CAREER = {
     "cpr_body": "16", "cpr_title": "18", "cpr_section": "20", "cpr_bullet": "23",
     "cpr_tbl_hdr": "8", "cpr_tbl_data": "9",
-    "ppr_body": "0", "ppr_tbl_center": "20", "ppr_tbl_left": "21",
-    "tbl_width": 47971, "tbl_row_height": 800, "border_fill": "3",
+    "ppr_body": "0",
+    "ppr_tbl_center": "20",   # Career의 CENTER
+    "ppr_tbl_left": "21",     # Career의 LEFT
+    "tbl_width": 48254,       # 테이블양식 기준
+    "tbl_row_height": 1902,   # 테이블양식 기준
+    "tbl_2col_left_width": 11392,   # 2열 테이블의 좌측 컬럼 폭
+    "border_fill": "3",
 }
-# 테이블 중심 프리셋 (table_style.hwpx 매핑, Career IDs 사용)
-STYLE_TABLE = dict(STYLE_CAREER, tbl_width=48254, tbl_row_height=1902)
+# 호환성 유지: STYLE_TABLE은 기본과 동일 (deprecated)
+STYLE_TABLE = dict(STYLE_CAREER)
 
 _pid_counter = [0]
 def new_pid():
@@ -113,8 +122,9 @@ def make_table(headers, rows, style):
     cpr_hdr, cpr_data = style["cpr_tbl_hdr"], style["cpr_tbl_data"]
     ppr_center, ppr_left = style["ppr_tbl_center"], style["ppr_tbl_left"]
 
+    left2 = style.get("tbl_2col_left_width", 11392)
     if nc == 2:
-        cws = [11392, tw - 11392]
+        cws = [left2, tw - left2]
     else:
         cw = tw // nc
         cws = [cw] * nc
